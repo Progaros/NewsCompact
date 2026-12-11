@@ -1,0 +1,312 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Analytics — AI News Aggregator</title>
+  <link rel="icon" href="/static/logo.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body class="wide">
+  <news-topbar active="/analytics" status-id="analytics-status"></news-topbar>
+
+  <main>
+    <div class="page-tabs" id="analytics-tabs" role="tablist" aria-label="Analytics sections">
+      <button type="button" class="pref-tab" role="tab" data-tab="outlets" aria-selected="true">Outlets &amp; Bias</button>
+      <button type="button" class="pref-tab" role="tab" data-tab="usage" aria-selected="false">AI Usage</button>
+      <button type="button" class="pref-tab" role="tab" data-tab="articles" id="articles-tab" aria-selected="false" hidden>Pipeline &amp; Articles</button>
+      <button type="button" class="pref-tab" role="tab" data-tab="pipeline3d" aria-selected="false">Pipeline 3D</button>
+    </div>
+
+    <!-- Tab 1: Outlets & Bias -->
+    <div class="page-pane" data-pane="outlets" role="tabpanel">
+      <section class="stat-block">
+        <div class="stat-block-head">
+          <div class="heads-up-label">Outlet Analysis <span class="exp-badge">Experimental</span></div>
+          <div class="outlet-controls">
+            <span id="budget-pill" class="muted"></span>
+            <label class="stat-days">
+              <span class="muted">window</span>
+              <select id="outlet-days" aria-label="Window">
+                <option value="7">7 days</option>
+                <option value="30" selected>30 days</option>
+                <option value="90">90 days</option>
+              </select>
+            </label>
+            <button id="sample-btn" type="button" class="btn" hidden title="Analyze 5 unanalyzed full-text articles now">Sample 5 articles</button>
+          </div>
+        </div>
+        <p class="hint">Quality, speed, and coverage stats cover all articles at zero LLM cost. Political compass, tone, and clickbait come from anonymized background sampling (see <b>AI Usage</b> for token share).</p>
+
+        <div class="outlet-group-pills" id="outlet-groups" role="group" aria-label="Outlet category filter">
+          <button type="button" class="pill active" data-group="all">All</button>
+          <button type="button" class="pill" data-group="news">News</button>
+          <button type="button" class="pill" data-group="tech">Tech</button>
+          <button type="button" class="pill" data-group="science">Science</button>
+          <button type="button" class="pill" data-group="official">Official</button>
+          <button type="button" class="pill" data-group="aggregator">Aggregators</button>
+        </div>
+
+        <div class="compass-wrap">
+          <div class="compass-col">
+            <div class="compass-controls">
+              <label><input type="checkbox" id="compass-zoom" checked /> Auto-zoom</label>
+              <label><input type="checkbox" id="compass-relative" /> Relative to median</label>
+              <label><input type="checkbox" id="compass-lown" /> Show n&lt;10</label>
+              <button type="button" class="link compass-reset-btn" id="compass-reset" hidden title="Reset zoom and pan (or double-click compass)">Reset view</button>
+            </div>
+            <div id="compass-box" class="compass-box" aria-label="Political compass (scroll or pinch to zoom, drag to pan)"></div>
+          </div>
+          <div id="outlet-detail" class="outlet-detail">
+            <div class="empty">Select an outlet on the compass or in the table to view its stats, framing, and feed health.</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="stat-block">
+        <div class="toolbar">
+          <input id="outlet-search" type="search" placeholder="Filter outlets, feeds, or topics…" maxlength="80" />
+          <select id="outlet-sort" aria-label="Sort outlets">
+            <option value="articles" selected>Most articles</option>
+            <option value="quality">Highest quality</option>
+            <option value="first">Fastest (first-to-report)</option>
+            <option value="analyzed">Most analyzed</option>
+            <option value="clickbait">Highest clickbait (≥4)</option>
+            <option value="non_factual">Most opinion/emotional</option>
+            <option value="econ_left">Compass: Leftmost</option>
+            <option value="econ_right">Compass: Most market-liberal</option>
+          </select>
+        </div>
+        <div class="table-wrap">
+          <table class="feeds" id="outlets-table">
+            <thead>
+              <tr>
+                <th>Outlet</th>
+                <th class="num">Articles</th>
+                <th class="num">Full-text</th>
+                <th class="num">Quality</th>
+                <th class="num">First %</th>
+                <th class="num">Samples</th>
+                <th class="num" title="Share of analyzed headlines with clickbait score >= 4/10">Clickbait ≥4</th>
+                <th class="num" title="Share of analyzed articles rated opinionated, emotional, or alarmist">Non-factual</th>
+                <th>Compass (Econ / Soc)</th>
+                <th>Net favored / criticized</th>
+              </tr>
+            </thead>
+            <tbody id="outlets-body"><tr><td colspan="10" class="muted">Loading…</td></tr></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <!-- Tab 2: AI Usage -->
+    <div class="page-pane" data-pane="usage" role="tabpanel" hidden>
+      <section class="stat-cards" id="stat-cards">
+        <div class="stat-card">
+          <div class="stat-label" id="llm-label">LLM tokens (30d)</div>
+          <div class="stat-value" id="llm-total">–</div>
+          <div class="stat-sub" id="llm-sub"></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label" id="embed-label">Embedding tokens (30d)</div>
+          <div class="stat-value" id="embed-total">–</div>
+          <div class="stat-sub" id="embed-sub"></div>
+        </div>
+      </section>
+
+      <section class="stat-block">
+        <div class="stat-block-head">
+          <div class="heads-up-label">Daily tokens</div>
+          <label class="stat-days">
+            <span class="muted">window</span>
+            <select id="usage-days" aria-label="Window">
+              <option value="7">7 days</option>
+              <option value="30" selected>30 days</option>
+              <option value="90">90 days</option>
+            </select>
+          </label>
+        </div>
+        <div class="stat-legend">
+          <span class="leg"><i class="leg-swatch leg-llm"></i>LLM (in + out)</span>
+          <span class="leg"><i class="leg-swatch leg-embed"></i>Embedding</span>
+        </div>
+        <div class="stat-chart" id="stat-chart" aria-label="Daily token usage"></div>
+      </section>
+
+      <section class="stat-block" id="role-block" hidden>
+        <div class="heads-up-label">By role</div>
+        <div class="table-wrap">
+          <table class="feeds" id="role-table">
+            <thead><tr><th>Role</th><th class="num">Calls</th><th class="num">Input</th><th class="num">Output</th><th class="num">Tokens</th><th class="num">Share</th></tr></thead>
+            <tbody id="role-body"><tr><td colspan="6" class="muted">Loading…</td></tr></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="stat-block" id="model-block" hidden>
+        <div class="heads-up-label">Models</div>
+        <div class="table-wrap">
+          <table class="feeds" id="model-table">
+            <thead><tr><th>Model</th><th>Roles</th><th class="num">Calls</th><th class="num">Tokens</th></tr></thead>
+            <tbody id="model-body"><tr><td colspan="4" class="muted">Loading…</td></tr></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <!-- Tab 3: Pipeline & Articles -->
+    <div class="page-pane" data-pane="articles" role="tabpanel" hidden>
+      <section class="stat-block" id="drift-block" hidden>
+        <div class="stat-block-head">
+          <div class="heads-up-label">Pipeline Health &amp; Drift <span id="drift-badge" class="exp-badge">OK</span></div>
+          <label class="stat-days">
+            <span class="muted">window</span>
+            <select id="drift-days" aria-label="Drift window">
+              <option value="7" selected>7 days</option>
+              <option value="14">14 days</option>
+              <option value="30">30 days</option>
+            </select>
+          </label>
+        </div>
+        <div id="drift-summary" class="hint"></div>
+        <div id="drift-alerts"></div>
+      </section>
+      <div class="toolbar">
+        <input id="art-search" type="search" placeholder="Search title or feed…" maxlength="100" />
+        <select id="art-status-filter" aria-label="Status filter">
+          <option value="">all statuses</option>
+          <option value="assigned">assigned</option>
+          <option value="pending">pending</option>
+          <option value="skipped">skipped</option>
+          <option value="dead">dead</option>
+          <option value="duplicate">duplicate</option>
+        </select>
+        <button id="art-sort-toggle" class="btn" type="button">newest first</button>
+      </div>
+      <div class="table-wrap" id="article-list"><div class="empty">Loading articles…</div></div>
+      <div class="more-wrap"><button id="art-load-more" class="btn" type="button" hidden>Load more</button></div>
+    </div>
+
+    <!-- Tab 4: Pipeline 3D Explorer -->
+    <div class="page-pane" data-pane="pipeline3d" role="tabpanel" hidden>
+      <section class="p3d-shell" id="p3d-root">
+        <div class="p3d-topbar">
+          <div>
+            <div class="heads-up-label">Interactive 3D Pipeline Explorer</div>
+            <p class="hint">Drag to rotate &middot; Scroll to zoom &middot; Select any stage to inspect its rules and timings.</p>
+          </div>
+          <div class="p3d-cam-bar">
+            <button type="button" class="btn active" data-p3d-cam="overview">Overview</button>
+            <button type="button" class="btn" data-p3d-cam="ingest">1. Ingest &amp; Filter</button>
+            <button type="button" class="btn" data-p3d-cam="ai">2. AI Pipeline</button>
+            <button type="button" class="btn" data-p3d-cam="serve">3. Store &amp; Serve</button>
+            <button type="button" class="btn" id="p3d-follow">Focus Step: Off</button>
+          </div>
+        </div>
+
+        <div class="p3d-main">
+          <div class="p3d-left">
+            <div class="p3d-stage">
+              <canvas id="p3d-canvas"></canvas>
+            </div>
+            <div class="p3d-sim">
+              <div class="p3d-sim-buttons">
+                <button type="button" class="p3d-sim-btn active" data-p3d-sim="new_story"><span class="p3d-sw p3d-sw-blue"></span>1. New Story</button>
+                <button type="button" class="p3d-sim-btn" data-p3d-sim="update"><span class="p3d-sw p3d-sw-purple"></span>2. Story Update</button>
+                <button type="button" class="p3d-sim-btn" data-p3d-sim="duplicate"><span class="p3d-sw p3d-sw-green"></span>3. Duplicate (0 LLM)</button>
+                <button type="button" class="p3d-sim-btn" data-p3d-sim="skip"><span class="p3d-sw p3d-sw-amber"></span>4. Junk / Copy Skip</button>
+                <button type="button" class="p3d-sim-btn" data-p3d-sim="blocked"><span class="p3d-sw p3d-sw-red"></span>5. Satire / Broken</button>
+                <button type="button" class="p3d-sim-btn" data-p3d-sim="notmod"><span class="p3d-sw p3d-sw-cyan"></span>6. 304 Unchanged</button>
+                <button type="button" class="p3d-sim-btn" data-p3d-sim="forbidden"><span class="p3d-sw p3d-sw-rose"></span>7. 403 Backoff</button>
+              </div>
+              <div class="p3d-walk" aria-live="polite">
+                <span class="p3d-step-badge" id="p3d-step-badge">1/7</span>
+                <span class="p3d-step-text" id="p3d-step-text"></span>
+                <div class="p3d-step-nav">
+                  <button type="button" class="btn" id="p3d-play">&#9654; Play</button>
+                  <button type="button" class="btn" id="p3d-prev">&larr; Prev</button>
+                  <button type="button" class="btn" id="p3d-next">Next &rarr;</button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <aside class="p3d-inspector" id="p3d-inspector"></aside>
+        </div>
+      </section>
+
+      <section class="stat-block algo-guide" id="algo-guide">
+        <div class="stat-block-head">
+          <div>
+            <div class="heads-up-label">How the Algorithm Works &mdash; From RSS to Sorted List</div>
+            <p class="hint">Every step an article goes through before stories are ranked and diversified into your feed.</p>
+          </div>
+        </div>
+        <ol class="algo-steps">
+          <li class="algo-step">
+            <div class="algo-step-num">1</div>
+            <div class="algo-step-body">
+              <div class="algo-step-title">Feed Ingestion &amp; Backoff <span class="algo-file">app/ingest.py</span></div>
+              <p>Polls subscribed RSS/Atom feeds with conditional requests (<code>ETag</code> / <code>Last-Modified</code>). Unchanged feeds return <code>304</code> in milliseconds; failing feeds automatically back off without blocking healthy ones.</p>
+            </div>
+          </li>
+          <li class="algo-step">
+            <div class="algo-step-num">2</div>
+            <div class="algo-step-body">
+              <div class="algo-step-title">Full-Text Extraction &amp; Quality Gate <span class="algo-file">app/content_quality.py</span></div>
+              <p>Extracts clean article text and classifies it as <code>ok</code>, <code>thin</code>, <code>broken</code> (paywall/error), or <code>satire</code>. Known satire and boilerplate never waste embedding or LLM time.</p>
+            </div>
+          </li>
+          <li class="algo-step">
+            <div class="algo-step-num">3</div>
+            <div class="algo-step-body">
+              <div class="algo-step-title">Deterministic Deduplication <span class="algo-file">app/dedup.py</span></div>
+              <p>Matches canonical URLs, syndicated wire reprints, and near-identical titles across feeds before queuing. Exact duplicates attach directly to the existing story at zero LLM cost.</p>
+            </div>
+          </li>
+          <li class="algo-step">
+            <div class="algo-step-num">4</div>
+            <div class="algo-step-body">
+              <div class="algo-step-title">Embedding &amp; 2-Stage Clustering <span class="algo-file">app/clustering.py</span></div>
+              <p>Embeds title + lead into <code>Article_Vectors</code> (<code>sqlite-vec</code>), retrieves nearest neighbours once, and runs an LLM event verifier across active stories (Tier 1) and older stories for revival (Tier 2). Only <code>EXACT_MATCH</code> or <code>CONTINUING_DEVELOPMENT</code> attach.</p>
+            </div>
+          </li>
+          <li class="algo-step">
+            <div class="algo-step-num">5</div>
+            <div class="algo-step-body">
+              <div class="algo-step-title">Coalesced Story Synthesis, Entities &amp; Long-Term Memory <span class="algo-file">app/harness.py &middot; app/story.py &middot; app/retention.py</span></div>
+              <p>Yields GPU to live user chats (Fast-Lane), scores article quality (1&ndash;10), and coalesces same-batch follow-ups into one Prompt 2 rewrite with 365-day <code>StorySkeleton</code> context. Extracts headline, summary, tags, canonical <code>entities</code> (FTS5), <code>disputed_claims</code>, and <code>primary_source</code>.</p>
+            </div>
+          </li>
+          <li class="algo-step">
+            <div class="algo-step-num">6</div>
+            <div class="algo-step-body">
+              <div class="algo-step-title">Watches &amp; AI Alerts <span class="algo-file">app/watches.py</span></div>
+              <p>After each Prompt 2 write, evaluates user watches (story, entity, or natural-language condition) in two phases: a cheap ID/entity/cosine pre-filter followed by an LLM condition check only when needed, creating deduplicated <code>WatchAlert</code> rows (and <code>ntfy</code> pushes for admins).</p>
+            </div>
+          </li>
+          <li class="algo-step">
+            <div class="algo-step-num">7</div>
+            <div class="algo-step-body">
+              <div class="algo-step-title">Story Scoring (Everyone vs. For You) <span class="algo-file">app/scoring.py &middot; app/semantic_profile.py</span></div>
+              <p>Computes a 0&ndash;100 score: <code>100 &times; freshness &times; soft_cap(value + update_boost)</code>. <b>Everyone</b> weights trust-weighted quality, independent outlet coverage, urgency, impact, velocity, and status. <b>For you</b> adds tag weights (explicit + decayed 👍/👎/chats), geo relevance, semantic profile similarity, and read-state dimming.</p>
+            </div>
+          </li>
+          <li class="algo-step">
+            <div class="algo-step-num">8</div>
+            <div class="algo-step-body">
+              <div class="algo-step-title">MMR Diversity Reranking &rarr; Final Sorted List <span class="algo-file">app/diversity.py</span></div>
+              <p>Reranks the top candidates with Maximal Marginal Relevance using persisted <code>StoryVector</code> centroids so near-duplicate topics don&rsquo;t cluster back-to-back, producing the final sorted feed.</p>
+            </div>
+          </li>
+        </ol>
+      </section>
+    </div>
+  </main>
+
+  <script src="/static/common.js"></script>
+  <script src="/static/auth.js"></script>
+  <script src="/static/chat.js"></script>
+  <script src="/static/pipeline3d.js"></script>
+  <script src="/static/analytics.js"></script>
+</body>
+</html>
