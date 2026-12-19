@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Feeds — AI News Aggregator</title>
+  <link rel="icon" href="/static/logo.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body class="wide">
+  <news-topbar active="/feeds" status-id="feed-status"><button id="reload" class="btn" type="button" data-i18n="common.reload">Reload</button></news-topbar>
+
+  <main>
+    <section class="heads-up">
+      <div class="stat-block-head">
+        <div class="heads-up-label" data-i18n="feeds.add">Add feed</div>
+        <div class="segmented" id="feed-source-tabs" role="tablist" aria-label="Feed source type">
+          <button type="button" class="active" role="tab" aria-selected="true" data-src-tab="rss">RSS / Atom</button>
+        </div>
+      </div>
+      <form id="add-feed" class="feed-add-row" data-src-pane="rss">
+        <label class="plugin-field plugin-field-grow"><span data-i18n="feeds.colUrl">Feed URL</span><input name="xml_url" type="url" placeholder="https://example.com/rss.xml" required /></label>
+        <label class="plugin-field plugin-field-grow"><span data-i18n="feeds.colTitle">Title</span><input name="title" data-i18n-placeholder="feeds.titlePh" placeholder="Auto-fetched if empty" /></label>
+        <label class="plugin-field plugin-field-cat"><span data-i18n="feeds.colCategory">Category</span><input name="category" list="catlist" data-i18n-placeholder="feeds.catPh" placeholder="Pick or type…" /></label>
+        <button class="btn primary" type="submit" data-i18n="feeds.addBtn">Add</button>
+      </form>
+      <div id="plugin-forms"></div>
+      <datalist id="catlist"></datalist>
+      <p class="hint mt-8" data-i18n="feeds.hint">Disabled feeds stop fetching &amp; AI processing · Trust (0–1) weights quality &amp; confirmation (empty = category default).</p>
+    </section>
+
+    <div class="outlet-group-pills" id="feed-cat-pills" role="group" aria-label="Filter by category"></div>
+    <div id="cat-bulk-bar" class="cat-bulk-bar" hidden></div>
+
+    <div class="toolbar">
+      <input id="feed-search" type="search" data-i18n-placeholder="feeds.search" placeholder="Filter feeds, URLs, or categories…" />
+      <label class="check"><input id="only-errors" type="checkbox" /> <span data-i18n="feeds.onlyFailing">only failing</span></label>
+      <label class="check"><input id="only-enabled" type="checkbox" /> <span data-i18n="feeds.onlyEnabled">only enabled</span></label>
+    </div>
+    <section class="table-wrap" id="feed-list" aria-label="Feeds">
+      <div class="empty" data-i18n="feeds.loading">Loading feeds…</div>
+    </section>
+  </main>
+
+  <script src="/static/common.js"></script>
+  <script src="/static/auth.js"></script>
+  <script src="/static/chat.js"></script>
+  <script src="/static/feeds.js"></script>
+</body>
+</html>

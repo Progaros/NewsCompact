@@ -1,0 +1,57 @@
+[project]
+name = "news-aggregator-ai"
+version = "1.1.0"
+description = "Local-first RSS aggregator that clusters, summarizes and ranks news stories with a local LLM (llama.cpp or Ollama)"
+license = "PolyForm-Noncommercial-1.0.0"
+license-files = ["LICENSE"]
+requires-python = ">=3.12"
+dependencies = [
+    "beautifulsoup4>=4.15.0",
+    "fastapi>=0.143.0",
+    "feedparser>=6.0.14",
+    "httpx>=0.28.1",
+    "maxminddb>=2.6.0",
+    "numpy>=2.0,<3",
+    "pydantic>=2.14.0",
+    "sqlite-vec>=0.1.9",
+    "trafilatura>=2.3.1",
+    "uvicorn[standard]>=0.54.0",
+    "youtube-transcript-api>=1.0.0",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8",
+    "ruff>=0.8.0",
+    "tree-sitter>=0.26.0",
+    "tree-sitter-javascript>=0.25.0",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+filterwarnings = [
+    "ignore:Using `httpx` with `starlette.testclient` is deprecated:DeprecationWarning",
+]
+
+[tool.ruff]
+target-version = "py312"
+line-length = 120
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "PIE", "RUF"]
+ignore = [
+    "B905",    # zip() without explicit strict=
+    "E501",    # line length handled pragmatically
+    "E701",    # compact one-line guards
+    "E702",    # compact one-line statements
+    "RUF001",  # intentional German/typographic punctuation in strings
+    "RUF002",  # intentional typographic punctuation in docstrings
+    "RUF003",  # intentional typographic punctuation in comments
+    "RUF012",  # mutable class attributes (used in test stubs)
+    "RUF046",  # defensive int(...) casts
+    "SIM102",  # explicit nested ifs when clearer
+    "SIM105",  # explicit try/except/pass when clearer
+    "SIM108",  # explicit if/else when clearer than ternary
+    "SIM117",  # nested with blocks when clearer
+    "SIM118",  # sqlite3.Row requires .keys()
+]

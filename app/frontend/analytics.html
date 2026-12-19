@@ -1,0 +1,528 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Analytics — AI News Aggregator</title>
+  <link rel="icon" href="/static/logo.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body class="wide">
+  <news-topbar active="/analytics" status-id="analytics-status"></news-topbar>
+
+  <main>
+    <div class="page-tabs" id="analytics-tabs" role="tablist" aria-label="Analytics sections">
+      <button type="button" class="pref-tab" role="tab" data-tab="overview" aria-selected="true" data-i18n="ana.overview">Stories &amp; Coverage</button>
+      <button type="button" class="pref-tab" role="tab" data-tab="outlets" aria-selected="false" data-i18n="ana.outlets">Outlets &amp; Bias</button>
+      <button type="button" class="pref-tab" role="tab" data-tab="usage" aria-selected="false" data-i18n="ana.usage">AI Usage</button>
+      <button type="button" class="pref-tab" role="tab" data-tab="articles" id="articles-tab" aria-selected="false" hidden data-i18n="ana.articles">Pipeline &amp; Articles</button>
+      <button type="button" class="pref-tab" role="tab" data-tab="visitors" id="visitors-tab" aria-selected="false" hidden data-i18n="ana.visitors">Visitors</button>
+      <button type="button" class="pref-tab" role="tab" data-tab="pipeline3d" aria-selected="false" data-i18n="ana.pipeline3d">Pipeline 3D</button>
+    </div>
+
+    <!-- Tab 0: Stories & Coverage Overview -->
+    <div class="page-pane" data-pane="overview" role="tabpanel">
+      <section class="stat-block">
+        <div class="stat-block-head">
+          <div class="heads-up-label" data-i18n="ana.corpus">News Corpus &amp; Coverage</div>
+          <label class="stat-days">
+            <span class="muted" data-i18n="common.window">window</span>
+            <select id="ov-days" aria-label="Overview window">
+              <option value="7" data-i18n="common.days7">7 days</option>
+              <option value="30" selected data-i18n="common.days30">30 days</option>
+              <option value="90" data-i18n="common.days90">90 days</option>
+            </select>
+          </label>
+        </div>
+        <div class="ov-kpis" id="ov-kpis">
+          <div class="muted" data-i18n="ana.loadingOv">Loading overview…</div>
+        </div>
+      </section>
+
+      <div class="ov-grid-2">
+        <section class="stat-block">
+          <div class="heads-up-label" data-i18n="ana.dailyVol">Daily Story &amp; Article Volume</div>
+          <div class="stat-legend">
+            <span class="leg"><i class="leg-swatch leg-llm"></i><span data-i18n="th.stories">Stories</span></span>
+            <span class="leg"><i class="leg-swatch leg-embed"></i><span data-i18n="th.articles">Articles</span></span>
+          </div>
+          <div class="stat-chart" id="ov-volume-chart" aria-label="Daily story and article volume"></div>
+        </section>
+
+        <section class="stat-block">
+          <div class="heads-up-label" data-i18n="ana.qualSpeed">Quality vs. Reporting Speed</div>
+          <p class="hint" data-i18n="ana.qualSpeedHint">Multi-outlet stories: faster outlets sit left (lower median lag), higher reporting quality sits higher. Click any dot to inspect the outlet.</p>
+          <div id="ov-qs-chart" class="qs-box" aria-label="Quality vs reporting speed"></div>
+        </section>
+      </div>
+
+      <section class="stat-block">
+        <div class="heads-up-label" data-i18n="ana.topStories">Top Covered Stories</div>
+        <div class="table-wrap">
+          <table class="feeds mobile-cards" id="ov-stories-table">
+            <thead>
+              <tr>
+                <th class="sortable" data-sort="headline" tabindex="0" role="button" data-i18n="th.story">Story</th>
+                <th class="sortable num sorted" data-sort="outlets" tabindex="0" role="button" data-i18n="th.outlets">Outlets ↓</th>
+                <th class="sortable num" data-sort="articles" tabindex="0" role="button" data-i18n="th.articles">Articles</th>
+                <th class="sortable num" data-sort="quality" tabindex="0" role="button" data-i18n="th.quality">Quality</th>
+                <th class="sortable num" data-sort="urgency" tabindex="0" role="button" data-i18n="th.urgency">Urgency</th>
+                <th class="sortable" data-sort="status" tabindex="0" role="button" data-i18n="th.status">Status</th>
+                <th class="sortable" data-sort="news_at" tabindex="0" role="button" data-i18n="th.updated">Updated</th>
+              </tr>
+            </thead>
+            <tbody id="ov-stories-body"><tr><td colspan="7" class="muted" data-i18n="common.loading">Loading…</td></tr></tbody>
+          </table>
+        </div>
+      </section>
+
+      <div class="ov-grid-2">
+        <section class="stat-block">
+          <div class="heads-up-label" data-i18n="ana.topicLandscape">Topic Landscape (Top Tags)</div>
+          <div class="table-wrap">
+            <table class="feeds mobile-cards" id="ov-tags-table">
+              <thead>
+                <tr>
+                  <th class="sortable" data-sort="tag" tabindex="0" role="button" data-i18n="th.tag">Tag</th>
+                  <th class="sortable num sorted" data-sort="stories" tabindex="0" role="button" data-i18n="th.stories">Stories ↓</th>
+                  <th class="sortable num" data-sort="share" tabindex="0" role="button" data-i18n="th.share">Share</th>
+                  <th class="sortable num" data-sort="avg_quality" tabindex="0" role="button" data-i18n="th.avgQ">Avg Q</th>
+                  <th class="sortable num" data-sort="avg_outlets" tabindex="0" role="button" data-i18n="th.avgOutlets">Avg Outlets</th>
+                </tr>
+              </thead>
+              <tbody id="ov-tags-body"><tr><td colspan="5" class="muted" data-i18n="common.loading">Loading…</td></tr></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="stat-block">
+          <div class="heads-up-label" data-i18n="ana.outletOverlap">Outlet Coverage Overlap</div>
+          <p class="hint" data-i18n="ana.overlapHint">Pairs of independent outlets covering the most shared stories in this window.</p>
+          <div class="table-wrap">
+            <table class="feeds mobile-cards" id="ov-overlap-table">
+              <thead>
+                <tr>
+                  <th class="sortable" data-sort="a" tabindex="0" role="button" data-i18n="th.outletA">Outlet A</th>
+                  <th class="sortable" data-sort="b" tabindex="0" role="button" data-i18n="th.outletB">Outlet B</th>
+                  <th class="sortable num sorted" data-sort="overlap_pct" tabindex="0" role="button" title="Jaccard similarity: shared / union" data-i18n="th.overlap">Overlap % ↓</th>
+                  <th class="sortable num" data-sort="shared" tabindex="0" role="button" data-i18n="th.shared">Shared</th>
+                </tr>
+              </thead>
+              <tbody id="ov-overlap-body"><tr><td colspan="4" class="muted" data-i18n="common.loading">Loading…</td></tr></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <!-- Tab 1: Outlets & Bias -->
+    <div class="page-pane" data-pane="outlets" role="tabpanel" hidden>
+      <section class="stat-block">
+        <div class="stat-block-head">
+          <div class="heads-up-label"><span data-i18n="ana.outletAnalysis">Outlet Analysis</span> <span class="exp-badge" data-i18n="common.experimental">Experimental</span></div>
+          <div class="outlet-controls">
+            <span id="budget-pill" class="muted"></span>
+            <label class="stat-days">
+              <span class="muted" data-i18n="common.window">window</span>
+              <select id="outlet-days" aria-label="Window">
+                <option value="7" data-i18n="common.days7">7 days</option>
+                <option value="30" selected data-i18n="common.days30">30 days</option>
+                <option value="90" data-i18n="common.days90">90 days</option>
+              </select>
+            </label>
+            <button id="sample-btn" type="button" class="btn" hidden title="Analyze 5 unanalyzed full-text articles now" data-i18n="ana.sample5">Sample 5 articles</button>
+          </div>
+        </div>
+        <p class="hint" data-i18n="ana.outletsHint">Quality, speed, and coverage stats cover all articles at zero LLM cost. Political compass, writing tone (style, not factual accuracy), and clickbait come from anonymized background sampling (see AI Usage for token share).</p>
+
+        <div class="outlet-group-pills" id="outlet-groups" role="group" aria-label="Outlet category filter">
+          <button type="button" class="pill active" data-group="all" data-i18n="common.all">All</button>
+          <button type="button" class="pill" data-group="news" data-i18n="ana.grpNews">News</button>
+          <button type="button" class="pill" data-group="tech" data-i18n="ana.grpTech">Tech</button>
+          <button type="button" class="pill" data-group="science" data-i18n="ana.grpScience">Science</button>
+          <button type="button" class="pill" data-group="official" data-i18n="ana.grpOfficial">Official</button>
+          <button type="button" class="pill" data-group="aggregator" data-i18n="ana.grpAgg">Aggregators</button>
+        </div>
+
+        <div id="outlet-highlights" class="outlet-highlights" hidden></div>
+
+        <div class="compass-wrap">
+          <div class="compass-col">
+            <div class="chart-mode-pills" id="chart-modes" role="group" aria-label="Outlet chart view">
+              <button type="button" class="pill active" data-mode="compass" data-i18n="ana.compass">Political Compass</button>
+              <button type="button" class="pill" data-mode="space3d" data-i18n="ana.space3d">3D Space</button>
+              <button type="button" class="pill" data-mode="clickbait_tone" data-i18n="ana.cbTone">Clickbait vs. Tone</button>
+              <button type="button" class="pill" data-mode="quality_clickbait" data-i18n="ana.qualCb">Quality vs. Clickbait</button>
+            </div>
+            <div class="compass-controls">
+              <label id="compass-zoom-wrap"><input type="checkbox" id="compass-zoom" checked /> <span data-i18n="ana.autoZoom">Auto-zoom</span></label>
+              <label id="compass-rel-wrap"><input type="checkbox" id="compass-relative" /> <span data-i18n="ana.relMedian">Relative to median</span></label>
+              <label id="zaxis-wrap" hidden>Z:
+                <select id="space3d-z" aria-label="3D Z-axis metric">
+                  <option value="avg_quality" selected data-i18n="ana.zQuality">Quality</option>
+                  <option value="clickbait_pct" data-i18n="ana.zClickbait">Clickbait ≥4</option>
+                  <option value="factual_pct" data-i18n="ana.zNeutral">Neutral tone</option>
+                  <option value="sensational_pct" data-i18n="ana.zSensational">Sensational tone</option>
+                  <option value="opinionated_pct" data-i18n="ana.zOpinionated">Opinionated</option>
+                </select>
+              </label>
+              <label><input type="checkbox" id="compass-lown" /> <span data-i18n="ana.showLowN">Show n&lt;10</span></label>
+              <button type="button" class="link compass-reset-btn" id="compass-reset" hidden title="Reset view (or double-click chart)" data-i18n="ana.resetView">Reset view</button>
+            </div>
+            <div id="compass-box" class="compass-box" aria-label="Outlet analysis chart"></div>
+          </div>
+          <div id="outlet-detail" class="outlet-detail">
+            <div class="empty" data-i18n="ana.selectOutlet">Select an outlet on the chart or in the table to view its stats, tone breakdown, framing, and feed health.</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="stat-block">
+        <div class="toolbar">
+          <input id="outlet-search" type="search" data-i18n-placeholder="ana.outletSearchPh" placeholder="Filter outlets, feeds, or topics…" maxlength="80" />
+          <select id="outlet-min-samples" aria-label="Minimum LLM samples">
+            <option value="0" selected data-i18n="ana.minAll">All sample sizes</option>
+            <option value="5" data-i18n="ana.min5">≥ 5 samples</option>
+            <option value="10" data-i18n="ana.min10">≥ 10 samples</option>
+          </select>
+          <select id="outlet-sort" aria-label="Sort outlets">
+            <option value="articles" selected data-i18n="ana.sortArticles">Most articles</option>
+            <option value="quality" data-i18n="ana.sortQuality">Highest quality</option>
+            <option value="first" data-i18n="ana.sortFirst">Fastest (first-to-report)</option>
+            <option value="exclusive" data-i18n="ana.sortExclusive">Most exclusive stories</option>
+            <option value="analyzed" data-i18n="ana.sortAnalyzed">Most analyzed</option>
+            <option value="clickbait" data-i18n="ana.sortClickbait">Highest clickbait (≥4)</option>
+            <option value="factual" data-i18n="ana.sortFactual">Most neutral tone</option>
+            <option value="opinionated" data-i18n="ana.sortOpinionated">Most opinionated</option>
+            <option value="emotional" data-i18n="ana.sortEmotional">Most emotional</option>
+            <option value="alarmist" data-i18n="ana.sortAlarmist">Most alarmist</option>
+            <option value="econ_left" data-i18n="ana.sortLeft">Compass: Leftmost</option>
+            <option value="econ_right" data-i18n="ana.sortRight">Compass: Most market-liberal</option>
+            <option value="soc_prog" data-i18n="ana.sortProg">Compass: Most progressive</option>
+            <option value="soc_cons" data-i18n="ana.sortCons">Compass: Most conservative</option>
+          </select>
+        </div>
+        <div class="table-wrap">
+          <table class="feeds outlets-compact" id="outlets-table">
+            <thead>
+              <tr>
+                <th class="sortable col-prio" data-col="outlet" tabindex="0" role="button" data-i18n="th.outlet">Outlet</th>
+                <th class="sortable num col-sec" data-col="articles" tabindex="0" role="button" title="Article count (full-text extraction %)" data-i18n="th.articlesFt">Articles (FT) ↓</th>
+                <th class="sortable num col-prio" data-col="avg_quality" tabindex="0" role="button" data-i18n="th.quality">Quality</th>
+                <th class="sortable num col-sec" data-col="first_pct" tabindex="0" role="button" data-i18n="th.firstPct">First %</th>
+                <th class="sortable num col-sec" data-col="analyzed" tabindex="0" role="button" data-i18n="th.samples">Samples</th>
+                <th class="sortable num col-sec" data-col="clickbait_pct" tabindex="0" role="button" title="Share of analyzed headlines with clickbait score >= 4/10" data-i18n="th.clickbait">Clickbait ≥4</th>
+                <th class="sortable col-prio" data-col="factual_pct" tabindex="0" role="button" title="Writing tone mix (Neutral / Opinion / Emotional / Alarmist)" data-i18n="th.tone">Tone</th>
+                <th class="sortable col-prio" data-col="economic_axis" tabindex="0" role="button" data-i18n="th.compass">Compass</th>
+              </tr>
+            </thead>
+            <tbody id="outlets-body"><tr><td colspan="8" class="muted" data-i18n="common.loading">Loading…</td></tr></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <!-- Tab 2: AI Usage -->
+    <div class="page-pane" data-pane="usage" role="tabpanel" hidden>
+      <section class="stat-cards" id="stat-cards">
+        <div class="stat-card">
+          <div class="stat-label" id="llm-label">LLM tokens (30d)</div>
+          <div class="stat-value" id="llm-total">–</div>
+          <div class="stat-sub" id="llm-sub"></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label" id="embed-label">Embedding tokens (30d)</div>
+          <div class="stat-value" id="embed-total">–</div>
+          <div class="stat-sub" id="embed-sub"></div>
+        </div>
+      </section>
+
+      <section class="stat-block">
+        <div class="stat-block-head">
+          <div class="heads-up-label" data-i18n="ana.dailyTokens">Daily tokens</div>
+          <label class="stat-days">
+            <span class="muted" data-i18n="common.window">window</span>
+            <select id="usage-days" aria-label="Window">
+              <option value="7" data-i18n="common.days7">7 days</option>
+              <option value="30" selected data-i18n="common.days30">30 days</option>
+              <option value="90" data-i18n="common.days90">90 days</option>
+            </select>
+          </label>
+        </div>
+        <div class="stat-legend">
+          <span class="leg"><i class="leg-swatch leg-llm"></i><span data-i18n="ana.llmInOut">LLM (in + out)</span></span>
+          <span class="leg"><i class="leg-swatch leg-embed"></i><span data-i18n="ana.embedding">Embedding</span></span>
+        </div>
+        <div class="stat-chart" id="stat-chart" aria-label="Daily token usage"></div>
+      </section>
+
+      <section class="stat-block" id="role-block" hidden>
+        <div class="heads-up-label" data-i18n="ana.byRole">By role</div>
+        <div class="table-wrap">
+          <table class="feeds mobile-cards" id="role-table">
+            <thead><tr><th data-i18n="th.role">Role</th><th class="num" data-i18n="th.calls">Calls</th><th class="num" data-i18n="th.input">Input</th><th class="num" data-i18n="th.output">Output</th><th class="num" data-i18n="th.tokens">Tokens</th><th class="num" data-i18n="th.share">Share</th></tr></thead>
+            <tbody id="role-body"><tr><td colspan="6" class="muted" data-i18n="common.loading">Loading…</td></tr></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="stat-block" id="model-block" hidden>
+        <div class="heads-up-label" data-i18n="ana.models">Models</div>
+        <div class="table-wrap">
+          <table class="feeds mobile-cards" id="model-table">
+            <thead><tr><th data-i18n="th.model">Model</th><th data-i18n="th.roles">Roles</th><th class="num" data-i18n="th.calls">Calls</th><th class="num" data-i18n="th.tokens">Tokens</th></tr></thead>
+            <tbody id="model-body"><tr><td colspan="4" class="muted" data-i18n="common.loading">Loading…</td></tr></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <!-- Tab 3: Pipeline & Articles -->
+    <div class="page-pane" data-pane="articles" role="tabpanel" hidden>
+      <section class="stat-block" id="drift-block" hidden>
+        <div class="stat-block-head">
+          <div class="heads-up-label"><span data-i18n="ana.healthDrift">Pipeline Health &amp; Drift</span> <span id="drift-badge" class="exp-badge">OK</span></div>
+          <label class="stat-days">
+            <span class="muted" data-i18n="common.window">window</span>
+            <select id="drift-days" aria-label="Drift window">
+              <option value="7" selected data-i18n="common.days7">7 days</option>
+              <option value="14" data-i18n="common.days14">14 days</option>
+              <option value="30" data-i18n="common.days30">30 days</option>
+            </select>
+          </label>
+        </div>
+        <div id="drift-summary" class="hint"></div>
+        <div id="drift-alerts"></div>
+      </section>
+      <div class="toolbar">
+        <input id="art-search" type="search" data-i18n-placeholder="ana.artSearchPh" placeholder="Search title or feed…" maxlength="100" />
+        <select id="art-status-filter" aria-label="Status filter">
+          <option value="" data-i18n="ana.stAll">all statuses</option>
+          <option value="assigned" data-i18n="ana.stAssigned">assigned</option>
+          <option value="pending" data-i18n="ana.stPending">pending</option>
+          <option value="skipped" data-i18n="ana.stSkipped">skipped</option>
+          <option value="dead" data-i18n="ana.stDead">dead</option>
+          <option value="duplicate" data-i18n="ana.stDuplicate">duplicate</option>
+        </select>
+        <button id="art-sort-toggle" class="btn" type="button" data-i18n="ana.newestFirst">newest first</button>
+      </div>
+      <div class="table-wrap" id="article-list"><div class="empty" data-i18n="ana.loadingArts">Loading articles…</div></div>
+      <div class="more-wrap"><button id="art-load-more" class="btn" type="button" hidden data-i18n="ana.loadMore">Load more</button></div>
+    </div>
+
+    <!-- Tab 4 (Admin): Visitors & Interactions -->
+    <div class="page-pane" data-pane="visitors" role="tabpanel" hidden>
+      <section class="stat-block">
+        <div class="stat-block-head">
+          <div class="heads-up-label"><span data-i18n="ana.visitorsTitle">Visitor &amp; Interaction Analytics</span> <span class="exp-badge">Admin</span></div>
+          <div class="outlet-controls">
+            <label class="stat-days">
+              <span class="muted" data-i18n="common.window">window</span>
+              <select id="vis-days" aria-label="Visitor window">
+                <option value="7" data-i18n="common.days7">7 days</option>
+                <option value="30" selected data-i18n="common.days30">30 days</option>
+                <option value="90" data-i18n="common.days90">90 days</option>
+              </select>
+            </label>
+            <button type="button" class="btn" id="vis-prune-btn" title="Delete visitor events older than 30 days" data-i18n="ana.prune30">Prune &gt;30d</button>
+          </div>
+        </div>
+        <p class="hint" data-i18n="ana.visHint">Admin-only aggregate metrics (daily-salted session hashes + masked IP prefixes /24 or /48 + Device/Browser/OS, no raw IPs, no raw search queries, never used for ranking).</p>
+        <div class="ov-kpis" id="vis-kpis"><div class="muted" data-i18n="common.loading">Loading…</div></div>
+      </section>
+
+      <section class="stat-block">
+        <div class="heads-up-label" data-i18n="ana.usersVisitors">Users &amp; Visitors</div>
+        <div class="table-wrap">
+          <table class="feeds mobile-cards" id="vis-users-table">
+            <thead>
+              <tr>
+                <th class="sortable" data-sort="visitor" tabindex="0" role="button" data-i18n="th.userSubnet">User / Subnet</th>
+                <th class="sortable" data-sort="ip_prefix" tabindex="0" role="button" data-i18n="th.ipPrefix">IP Prefix</th>
+                <th class="sortable" data-sort="client_info" tabindex="0" role="button" data-i18n="th.deviceBrowser">Device / Browser</th>
+                <th class="sortable num" data-sort="days_active" tabindex="0" role="button" data-i18n="th.days">Days</th>
+                <th class="sortable num" data-sort="sessions" tabindex="0" role="button" data-i18n="th.sessions">Sessions</th>
+                <th class="sortable num" data-sort="page_views" tabindex="0" role="button" data-i18n="th.views">Views</th>
+                <th class="sortable num" data-sort="interactions" tabindex="0" role="button" data-i18n="th.interactions">Interactions</th>
+                <th class="sortable num sorted" data-sort="total" tabindex="0" role="button" data-i18n="th.total">Total ↓</th>
+                <th class="sortable" data-sort="last_seen" tabindex="0" role="button" data-i18n="th.lastSeen">Last seen</th>
+              </tr>
+            </thead>
+            <tbody id="vis-users-body"><tr><td colspan="9" class="muted" data-i18n="common.loading">Loading…</td></tr></tbody>
+          </table>
+        </div>
+      </section>
+
+      <div class="ov-grid-2">
+        <section class="stat-block">
+          <div class="heads-up-label" data-i18n="ana.dailyViews">Daily Page Views &amp; Interactions</div>
+          <div class="stat-legend">
+            <span class="leg"><i class="leg-swatch leg-llm"></i><span data-i18n="ana.legPageViews">Page views</span></span>
+            <span class="leg"><i class="leg-swatch leg-embed"></i><span data-i18n="ana.legInteractions">Interactions</span></span>
+          </div>
+          <div class="stat-chart" id="vis-daily-chart" aria-label="Daily visitor activity"></div>
+        </section>
+
+        <section class="stat-block">
+          <div class="heads-up-label" data-i18n="ana.hourlyLocal">Hourly Activity (Local)</div>
+          <div class="stat-chart" id="vis-hourly-chart" aria-label="Hourly visitor activity"></div>
+        </section>
+      </div>
+
+      <div class="ov-grid-2">
+        <section class="stat-block">
+          <div class="heads-up-label" data-i18n="ana.byEvent">Interactions by Type</div>
+          <div class="table-wrap">
+            <table class="feeds mobile-cards" id="vis-events-table">
+              <thead><tr><th class="sortable" data-sort="event_type" tabindex="0" role="button" data-i18n="th.event">Event</th><th class="sortable num sorted" data-sort="count" tabindex="0" role="button" data-i18n="th.count">Count ↓</th><th class="sortable num" data-sort="sessions" tabindex="0" role="button" data-i18n="th.sessions">Sessions</th></tr></thead>
+              <tbody id="vis-events-body"><tr><td colspan="3" class="muted" data-i18n="common.loading">Loading…</td></tr></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="stat-block">
+          <div class="heads-up-label" data-i18n="ana.topPages">Top Pages</div>
+          <div class="table-wrap">
+            <table class="feeds mobile-cards" id="vis-pages-table">
+              <thead><tr><th class="sortable" data-sort="page" tabindex="0" role="button" data-i18n="th.page">Page</th><th class="sortable num sorted" data-sort="views" tabindex="0" role="button" data-i18n="th.views">Views ↓</th><th class="sortable num" data-sort="sessions" tabindex="0" role="button" data-i18n="th.sessions">Sessions</th></tr></thead>
+              <tbody id="vis-pages-body"><tr><td colspan="3" class="muted" data-i18n="common.loading">Loading…</td></tr></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+
+      <section class="stat-block">
+        <div class="heads-up-label" data-i18n="ana.mostEngaged">Most Engaged Stories</div>
+        <div class="table-wrap">
+          <table class="feeds mobile-cards" id="vis-stories-table">
+            <thead>
+              <tr>
+                <th class="sortable" data-sort="headline" tabindex="0" role="button" data-i18n="th.story">Story</th>
+                <th class="sortable num" data-sort="expands" tabindex="0" role="button" data-i18n="th.expands">Expands</th>
+                <th class="sortable num" data-sort="clicks" tabindex="0" role="button" data-i18n="th.articleClicks">Article Clicks</th>
+                <th class="sortable num" data-sort="chats" tabindex="0" role="button" data-i18n="th.chats">Chats</th>
+                <th class="sortable num" data-sort="shares" tabindex="0" role="button" data-i18n="th.shares">Shares</th>
+                <th class="sortable num sorted" data-sort="total" tabindex="0" role="button" data-i18n="th.total">Total ↓</th>
+              </tr>
+            </thead>
+            <tbody id="vis-stories-body"><tr><td colspan="6" class="muted" data-i18n="common.loading">Loading…</td></tr></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <!-- Tab 5: Pipeline 3D Explorer -->
+    <div class="page-pane" data-pane="pipeline3d" role="tabpanel" hidden>
+      <section class="p3d-shell" id="p3d-root">
+        <div class="p3d-topbar">
+          <div>
+            <div class="heads-up-label" data-i18n="ana.p3dTitle">Interactive 3D Pipeline Explorer</div>
+            <p class="hint" data-i18n="ana.p3dHint">Drag to rotate · Scroll to zoom · Select any stage to inspect its rules and timings.</p>
+          </div>
+          <div class="p3d-cam-bar">
+            <button type="button" class="btn active" data-p3d-cam="overview" data-i18n="p3d.overview">Overview</button>
+            <button type="button" class="btn" data-p3d-cam="ingest" data-i18n="p3d.ingest">1. Ingest &amp; Filter</button>
+            <button type="button" class="btn" data-p3d-cam="ai" data-i18n="p3d.ai">2. AI Pipeline</button>
+            <button type="button" class="btn" data-p3d-cam="serve" data-i18n="p3d.serve">3. Store &amp; Serve</button>
+            <button type="button" class="btn" id="p3d-follow" data-i18n="p3d.focusOff">Focus Step: Off</button>
+          </div>
+        </div>
+
+        <div class="p3d-main">
+          <div class="p3d-left">
+            <div class="p3d-stage">
+              <canvas id="p3d-canvas"></canvas>
+            </div>
+            <div class="p3d-sim">
+              <div class="p3d-sim-buttons"></div>
+              <div class="p3d-walk" aria-live="polite">
+                <span class="p3d-step-badge" id="p3d-step-badge">1/8</span>
+                <span class="p3d-step-text" id="p3d-step-text"></span>
+                <div class="p3d-step-nav">
+                  <button type="button" class="btn" id="p3d-play" data-i18n="p3d.play">&#9654; Play</button>
+                  <button type="button" class="btn" id="p3d-prev" data-i18n="p3d.prev">&larr; Prev</button>
+                  <button type="button" class="btn" id="p3d-next" data-i18n="p3d.next">Next &rarr;</button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <aside class="p3d-inspector" id="p3d-inspector"></aside>
+        </div>
+      </section>
+
+      <section class="stat-block algo-guide" id="algo-guide">
+        <div class="stat-block-head">
+          <div>
+            <div class="heads-up-label" data-i18n="ana.algoTitle">How the Algorithm Works &mdash; From RSS to Sorted List</div>
+            <p class="hint" data-i18n="ana.algoHint">Every step an article goes through before stories are ranked and diversified into your feed.</p>
+          </div>
+        </div>
+        <ol class="algo-steps">
+          <li class="algo-step">
+            <div class="algo-step-num">1</div>
+            <div class="algo-step-body">
+              <div class="algo-step-title"><span data-i18n="ana.algo1Title">Feed Ingestion &amp; Backoff</span> <span class="algo-file">app/ingest.py</span></div>
+              <p data-i18n="ana.algo1Desc">Polls subscribed RSS/Atom feeds and source plugins with conditional requests (ETag / Last-Modified). Unchanged feeds return 304 in milliseconds; failing feeds automatically back off without blocking healthy ones.</p>
+            </div>
+          </li>
+          <li class="algo-step">
+            <div class="algo-step-num">2</div>
+            <div class="algo-step-body">
+              <div class="algo-step-title"><span data-i18n="ana.algo2Title">Full-Text Extraction &amp; Quality Gate</span> <span class="algo-file">app/content_quality.py</span></div>
+              <p data-i18n="ana.algo2Desc">Extracts clean article text and classifies it as ok, thin, broken (paywall/error), or satire. Known satire and boilerplate never waste embedding or LLM time.</p>
+            </div>
+          </li>
+          <li class="algo-step">
+            <div class="algo-step-num">3</div>
+            <div class="algo-step-body">
+              <div class="algo-step-title"><span data-i18n="ana.algo3Title">Deterministic Deduplication</span> <span class="algo-file">app/dedup.py</span></div>
+              <p data-i18n="ana.algo3Desc">Matches canonical URLs, syndicated wire reprints, and near-identical titles across feeds before queuing. Exact duplicates attach directly to the existing story at zero LLM cost.</p>
+            </div>
+          </li>
+          <li class="algo-step">
+            <div class="algo-step-num">4</div>
+            <div class="algo-step-body">
+              <div class="algo-step-title"><span data-i18n="ana.algo4Title">Embedding &amp; 2-Stage Clustering</span> <span class="algo-file">app/clustering.py</span></div>
+              <p data-i18n="ana.algo4Desc">Embeds title + lead into Article_Vectors (sqlite-vec), retrieves nearest neighbours once, and runs an LLM event verifier across active stories (Tier 1) and older stories for revival (Tier 2). Only EXACT_MATCH or CONTINUING_DEVELOPMENT attach.</p>
+            </div>
+          </li>
+          <li class="algo-step">
+            <div class="algo-step-num">5</div>
+            <div class="algo-step-body">
+              <div class="algo-step-title"><span data-i18n="ana.algo5Title">Coalesced Story Synthesis, Language &amp; Eager Translations</span> <span class="algo-file">app/harness.py &middot; app/story.py &middot; app/translate.py</span></div>
+              <p data-i18n="ana.algo5Desc">Yields GPU to live user chats (Fast-Lane), scores article quality (1–10) and language, and coalesces same-batch follow-ups into one Prompt 2 rewrite with 365-day StorySkeleton context and nonce-bound XPIA delimiters. Extracts headline, summary, tags, canonical entities, disputed claims, and primary source, applies the majority-language rewrite rule (65% &amp; +2 lead), verifies actual text language, and eagerly translates target languages.</p>
+            </div>
+          </li>
+          <li class="algo-step">
+            <div class="algo-step-num">6</div>
+            <div class="algo-step-body">
+              <div class="algo-step-title"><span data-i18n="ana.algo6Title">Watches &amp; AI Alerts</span> <span class="algo-file">app/watches.py</span></div>
+              <p data-i18n="ana.algo6Desc">After each Prompt 2 write, evaluates user watches (story, project/entity, or natural-language condition) in two phases: a cheap ID/entity/cosine pre-filter followed by an LLM condition check only when needed. Creates once-per-story WatchAlert items shown on top of Stories, in Settings → Alerts, and optionally pushed via ntfy.</p>
+            </div>
+          </li>
+          <li class="algo-step">
+            <div class="algo-step-num">7</div>
+            <div class="algo-step-body">
+              <div class="algo-step-title"><span data-i18n="ana.algo7Title">Story Scoring (Everyone vs. For You)</span> <span class="algo-file">app/scoring.py &middot; app/semantic_profile.py</span></div>
+              <p data-i18n="ana.algo7Desc">Computes a 0–100 score: 100 × freshness × soft_cap(value + update_boost). Everyone weights trust-weighted quality, independent outlet coverage, urgency, impact, velocity, and status. For you adds tag weights (explicit + decayed votes/chats), geo relevance, semantic profile similarity, and read-state dimming.</p>
+            </div>
+          </li>
+          <li class="algo-step">
+            <div class="algo-step-num">8</div>
+            <div class="algo-step-body">
+              <div class="algo-step-title"><span data-i18n="ana.algo8Title">MMR Diversity Reranking &rarr; Final Sorted List</span> <span class="algo-file">app/diversity.py</span></div>
+              <p data-i18n="ana.algo8Desc">Reranks the top candidates with Maximal Marginal Relevance using persisted StoryVector centroids so near-duplicate topics don't cluster back-to-back, producing the final sorted feed.</p>
+            </div>
+          </li>
+        </ol>
+      </section>
+    </div>
+  </main>
+
+  <script src="/static/common.js"></script>
+  <script src="/static/auth.js"></script>
+  <script src="/static/chat.js"></script>
+  <script src="/static/pipeline3d.js"></script>
+  <script src="/static/analytics.js"></script>
+</body>
+</html>

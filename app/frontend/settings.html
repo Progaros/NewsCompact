@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Settings — AI News Aggregator</title>
+  <link rel="icon" href="/static/logo.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <news-topbar active="/settings" status-id="settings-status"></news-topbar>
+
+  <main class="settings-layout">
+    <nav class="settings-nav" id="settings-tabs" role="tablist" aria-label="Settings sections">
+      <div class="settings-nav-group">
+        <div class="settings-nav-label" data-i18n="set.groupPersonal">Personal</div>
+        <button type="button" class="pref-tab" role="tab" data-tab="profile" aria-selected="true" data-i18n="set.profile">Profile</button>
+        <button type="button" class="pref-tab" role="tab" data-tab="tags" aria-selected="false"><span data-i18n="set.tags">Tags</span> <span class="tab-count" id="tags-count"></span></button>
+        <button type="button" class="pref-tab" role="tab" data-tab="sources" aria-selected="false" data-i18n="set.sources">Sources</button>
+        <button type="button" class="pref-tab" role="tab" data-tab="watches" aria-selected="false"><span data-i18n="set.watchesAlerts">Watches &amp; Alerts</span> <span class="tab-count" id="alerts-count"></span><span class="tab-count" id="watches-count" hidden></span></button>
+        <button type="button" class="pref-tab" role="tab" data-tab="shortcuts" aria-selected="false" data-i18n="set.shortcuts">Shortcuts</button>
+      </div>
+      <div class="settings-nav-group admin-tab" hidden>
+        <div class="settings-nav-label" data-i18n="set.groupAdmin">Administration</div>
+        <button type="button" class="pref-tab admin-tab" role="tab" data-tab="system" aria-selected="false" hidden data-i18n="set.system">System</button>
+        <button type="button" class="pref-tab admin-tab" role="tab" data-tab="tts" aria-selected="false" hidden data-i18n="set.ttsTab">Audio &amp; TTS</button>
+        <button type="button" class="pref-tab admin-tab" role="tab" data-tab="schedules" aria-selected="false" hidden data-i18n="set.schedules">Schedules</button>
+        <button type="button" class="pref-tab admin-tab" role="tab" data-tab="users" aria-selected="false" hidden data-i18n="set.users">Users</button>
+        <button type="button" class="pref-tab admin-tab" role="tab" data-tab="synonyms" aria-selected="false" hidden><span data-i18n="set.synonyms">Tag Synonyms</span> <span class="tab-count" id="syn-count"></span></button>
+        <button type="button" class="pref-tab admin-tab" role="tab" data-tab="jobs" aria-selected="false" hidden data-i18n="set.jobsTab">Jobs &amp; Logs</button>
+      </div>
+    </nav>
+
+    <div class="settings-content">
+    <div id="prefs-form">
+      <div class="page-pane" data-pane="profile" role="tabpanel">
+        <div id="profile-sections"><div class="stat-block muted" data-i18n="set.loadingProfile">Loading profile…</div></div>
+        <section class="stat-block">
+          <div class="user-section-label" data-i18n="set.password">Password &amp; Security</div>
+          <p class="hint" data-i18n="set.pwHint">Change your password directly — uses its own Save button.</p>
+          <div class="pw-row">
+            <input type="password" id="pw-current" data-i18n-placeholder="set.pwCurrentPh" placeholder="Current password" autocomplete="current-password" />
+            <input type="password" id="pw-new" data-i18n-placeholder="set.pwNewPh" placeholder="New password (min. 8)" minlength="8" autocomplete="new-password" />
+            <button type="button" class="btn primary" id="pw-change" data-i18n="set.savePw">Save password</button>
+          </div>
+        </section>
+        <section class="stat-block">
+          <div class="user-section-label" data-i18n="set.shares">Shared links</div>
+          <div id="share-list" class="share-list muted"><span data-i18n="common.loading">Loading…</span></div>
+        </section>
+        <section class="stat-block">
+          <div class="user-section-label" data-i18n="set.session">Session</div>
+          <button type="button" class="btn" id="signout-btn" data-i18n="set.signout">Sign out</button>
+        </section>
+      </div>
+
+      <div class="page-pane" data-pane="shortcuts" role="tabpanel" hidden>
+        <section class="stat-block">
+          <div class="stat-block-head">
+            <div class="user-section-label" data-i18n="set.kbTitle">Keyboard Shortcuts &amp; Quick Triage</div>
+            <button type="button" class="btn" id="kb-reset-btn" data-i18n="set.resetShortcuts">Reset defaults</button>
+          </div>
+          <p class="hint" data-i18n="set.kbHint">Click any key binding below and press a new key to rebind it (saved to your profile). Press ? on the Stories page anytime for the cheat sheet.</p>
+          <div class="kb-grid" id="kb-editor-grid"></div>
+        </section>
+      </div>
+
+      <div class="page-pane stat-block" data-pane="tags" role="tabpanel" hidden>
+        <div class="user-section" id="tag-insights-section">
+          <div class="user-section-label"><span data-i18n="set.interestMap">Your Interest Map</span> <span id="tag-insights-meta" class="muted"></span></div>
+          <p class="hint" data-i18n="set.mapHint">2D semantic map of your explicit, learned, and frequently read tags (PCA on cached embeddings). Click any node to filter Stories.</p>
+          <div id="tag-insights-root"><div class="muted" data-i18n="set.loadingInsights">Loading insights…</div></div>
+        </div>
+        <div class="user-section">
+          <div class="user-section-label"><span data-i18n="set.tagList">Tag list</span> <button type="button" class="link" id="reset-weights" data-i18n="set.resetAll">reset all</button></div>
+          <p class="hint" data-i18n="set.tagsHint">Your own weights (−10 … 10): 1 = a bit, 3 = clearly, 10 = must see; −10 mutes a tag in “For you”. Changes save automatically.</p>
+          <div id="weights"></div>
+        </div>
+        <div class="user-section">
+          <div class="user-section-label" data-i18n="set.learnedInterests">Learned interests</div>
+          <p class="hint" data-i18n="set.learnedHint">From your votes and story chats; they fade over weeks and count less for common tags. Click one to put it on your tag list.</p>
+          <div id="learned"></div>
+        </div>
+      </div>
+
+      <div class="page-pane stat-block" data-pane="sources" role="tabpanel" hidden>
+        <div class="user-section">
+          <div class="user-section-label"><span data-i18n="set.hiddenSources">Hidden sources</span> <button type="button" class="link" id="reset-trust" data-i18n="set.showAll">show all</button></div>
+          <p class="hint" data-i18n="set.sourcesHint">Hide specific sources from your “For you” feed (exclusive stories are hidden and source links are omitted). Changes save automatically.</p>
+          <div class="toolbar toolbar-compact">
+            <input type="search" id="sources-search" data-i18n-placeholder="set.sourcesPh" placeholder="Filter sources or categories…" maxlength="80" />
+          </div>
+          <div id="trust"></div>
+        </div>
+      </div>
+
+      <div class="page-pane" data-pane="watches" role="tabpanel" hidden>
+        <section class="stat-block" id="alerts-section">
+          <div class="stat-block-head">
+            <div class="heads-up-label" data-i18n="set.watchAlerts">Watch Alerts</div>
+            <div class="outlet-controls">
+              <div class="segmented" id="alerts-filter" role="group" aria-label="Filter alerts">
+                <button type="button" class="active" data-af="all" data-i18n="common.all">All</button>
+                <button type="button" data-af="unread" data-i18n="common.active">Active</button>
+                <button type="button" data-af="seen" data-i18n="set.dismissed">Dismissed</button>
+              </div>
+              <button type="button" class="btn" id="alerts-mark-all" data-i18n="set.markAllSeen">Mark all seen</button>
+            </div>
+          </div>
+          <p class="hint" data-i18n="set.alertsHint">Active alerts also appear at the top of your Stories feed until dismissed. Past alerts stay accessible here.</p>
+          <div id="alerts-list"><div class="muted" data-i18n="set.loadingAlerts">Loading alerts…</div></div>
+        </section>
+        <section class="stat-block">
+          <div class="user-section-label" data-i18n="set.addWatch">Add watch</div>
+          <p class="hint" data-i18n="set.watchHint">Track specific projects, releases, breaking changes, or security alerts. Use Entity + Condition for ultra-low noise.</p>
+          <form id="add-watch-form" class="watch-create-form">
+            <div class="field-row">
+              <label class="field"><span data-i18n="set.watchType">Type</span>
+                <select id="wf-kind">
+                  <option value="entity" selected data-i18n="set.watchEntity">Project / Entity</option>
+                  <option value="condition" data-i18n="set.watchTopic">Freeform Topic</option>
+                </select>
+              </label>
+              <label class="field" id="wf-entity-wrap"><span data-i18n="set.watchEntityName">Project / Entity name</span>
+                <input id="wf-entity" type="text" maxlength="80" data-i18n-placeholder="set.watchEntityPh" placeholder="e.g. llama.cpp, OpenSSH, PostgreSQL" />
+              </label>
+              <label class="field"><span data-i18n="set.watchPreset">Preset trigger</span>
+                <select id="wf-preset">
+                  <option value="release" data-i18n="set.presetRelease">New release / version</option>
+                  <option value="breaking" data-i18n="set.presetBreaking">Breaking change / deprecation</option>
+                  <option value="security" data-i18n="set.presetSecurity">Security alert / CVE / patch</option>
+                  <option value="major" data-i18n="set.presetMajor">Major developments only</option>
+                  <option value="custom" data-i18n="set.presetCustom">Custom condition…</option>
+                </select>
+              </label>
+            </div>
+            <div class="field-row field-row-2">
+              <label class="field"><span data-i18n="set.watchCond">Condition / context</span> <span class="hint" data-i18n="set.watchCondHint">optional for Entity, required for Topic</span>
+                <input id="wf-condition" type="text" maxlength="300" value="A new official release, GA launch, or version is announced" data-i18n-placeholder="set.watchCondPh" placeholder="Describe what should trigger an alert" />
+              </label>
+              <label class="field"><span data-i18n="set.watchSens">Sensitivity</span>
+                <select id="wf-sig">
+                  <option value="3" data-i18n="set.sensMajor">Major (3)</option>
+                  <option value="2" selected data-i18n="set.sensMaterial">Material (2)</option>
+                  <option value="1" data-i18n="set.sensAny">Any (1)</option>
+                </select>
+              </label>
+            </div>
+            <div class="toolbar toolbar-compact">
+              <label class="check" id="wf-notify-wrap" hidden><input type="checkbox" id="wf-notify" /> <span data-i18n="set.watchNtfy">Also push via ntfy</span></label>
+              <button type="submit" class="btn primary" data-i18n="set.addWatch">Add watch</button>
+            </div>
+          </form>
+        </section>
+        <section class="stat-block">
+          <div class="user-section-label" data-i18n="set.activeWatches">Active watches</div>
+          <div class="table-wrap" id="watches-list"><div class="muted" data-i18n="set.loadingWatches">Loading watches…</div></div>
+        </section>
+      </div>
+
+      <div class="page-pane" data-pane="schedules" role="tabpanel" hidden>
+        <section class="stat-block">
+          <div class="user-section-label" data-i18n="set.headsUpSchedule">Heads-up schedule</div>
+          <p class="hint" id="headsup-hint" data-i18n="set.headsupHint">Automatically regenerate the Quick Heads Up brief on a fixed interval (independent of ntfy).</p>
+          <div id="headsup-schedule"></div>
+        </section>
+        <section class="stat-block">
+          <div class="stat-block-head">
+            <div class="user-section-label" data-i18n="set.ntfyReports">Scheduled ntfy reports &amp; daily podcasts</div>
+            <button type="button" class="btn" id="add-report" data-i18n="set.addBtn">+ add</button>
+          </div>
+          <p class="hint" id="ntfy-hint"></p>
+          <div id="reports"></div>
+        </section>
+      </div>
+    </div>
+
+    <div class="page-pane" data-pane="users" role="tabpanel" hidden>
+      <section class="stat-block">
+        <div class="heads-up-label" data-i18n="set.addUser">Add user</div>
+        <form id="add-user" class="add-feed">
+          <input name="name" data-i18n-placeholder="set.userNamePh" placeholder="User name (letters, digits, . _ -)" required maxlength="40"
+                 pattern="[A-Za-z0-9][A-Za-z0-9._\-]{1,39}" autocomplete="off" />
+          <input name="password" type="password" data-i18n-placeholder="set.userPwPh" placeholder="Initial password (min. 8)" required minlength="8"
+                 autocomplete="new-password" />
+          <label class="check"><input name="is_admin" type="checkbox" /> admin</label>
+          <button class="btn" type="submit" data-i18n="common.create">Create</button>
+        </form>
+        <p class="hint" data-i18n="set.usersHint">
+          Users share stories, summaries and classifications; preferences, votes, read state, chats,
+          podcasts and personal heads-ups are their own.
+        </p>
+      </section>
+      <section class="stat-block">
+        <div class="table-wrap" id="user-list"><div class="empty" data-i18n="set.loadingUsers">Loading users…</div></div>
+      </section>
+    </div>
+
+    <div class="page-pane stat-block" data-pane="synonyms" role="tabpanel" hidden>
+      <div class="stat-block-head">
+        <div class="heads-up-label"><span data-i18n="set.tagSynReview">Tag synonym review</span> <span id="tag-alias-count" class="muted"></span></div>
+        <div class="outlet-controls">
+          <button type="button" class="btn" id="approve-high-btn" hidden data-i18n="set.approveHigh">Approve all ≥ 0.88</button>
+          <button type="button" class="btn" id="approve-all-btn" hidden data-i18n="set.approveShown">Approve all shown</button>
+        </div>
+      </div>
+      <p class="hint" data-i18n="set.synHint">Candidate tag synonyms proposed by embedding similarity + LLM verification. Approved aliases merge tags at read time without rewriting stored stories.</p>
+      <div class="table-wrap" id="tag-alias-list"><div class="muted" data-i18n="common.loading">Loading…</div></div>
+    </div>
+
+    <div class="page-pane" data-pane="system" role="tabpanel" hidden>
+      <section class="stat-block">
+        <div class="stat-block-head">
+          <div class="heads-up-label"><span data-i18n="set.sysConfig">System Configuration</span> <span class="muted">Code &lt; Env &lt; DB Override</span></div>
+          <button type="button" class="btn" id="sys-reset-all" data-i18n="set.sysResetAll">Reset all DB overrides</button>
+        </div>
+        <p class="hint" data-i18n="set.sysHint">Secrets (API keys, tokens, passwords) stay strictly in .env and are never exposed here. Changes save automatically.</p>
+        <div id="sys-settings-root"><div class="muted" data-i18n="set.loadingSys">Loading system settings…</div></div>
+      </section>
+
+      <section class="stat-block">
+        <div class="stat-block-head">
+          <div class="heads-up-label" data-i18n="set.cidrLabels">Network CIDR Labels</div>
+          <button type="button" class="btn" id="cidr-add-btn" data-i18n="set.cidrAdd">+ Add CIDR rule</button>
+        </div>
+        <p class="hint" data-i18n="set.cidrHint">Label private or VPN ranges (e.g. 10.0.0.0/8 → Home LAN) in Visitor Analytics. Local IPinfo MMDB is used for public IPs.</p>
+        <div id="sys-cidr-root"></div>
+      </section>
+    </div>
+
+    <div class="page-pane" data-pane="tts" role="tabpanel" hidden>
+      <section class="stat-block">
+        <div class="stat-block-head">
+          <div class="heads-up-label" data-i18n="set.ttsVoices">TTS Voices &amp; Preview</div>
+          <button type="button" class="btn" id="tts-reload-voices" data-i18n="set.ttsRefresh">Refresh voices</button>
+        </div>
+        <p class="hint" data-i18n="set.ttsHint">Voices are fetched dynamically from &lt;NEWS_TTS_URL&gt;/v1/audio/voices. Selections are stored in the DB.</p>
+        <div id="sys-tts-root"><div class="muted" data-i18n="set.loadingVoices">Loading voices…</div></div>
+      </section>
+    </div>
+
+    <div class="page-pane" data-pane="jobs" role="tabpanel" hidden>
+      <section class="stat-block">
+        <div class="stat-block-head">
+          <div class="heads-up-label" data-i18n="set.jobsTitle">Background &amp; External Jobs</div>
+          <button type="button" class="btn" id="jobs-refresh-btn" data-i18n="common.refresh">Refresh</button>
+        </div>
+        <p class="hint" id="sys-mmdb-hint" data-i18n="set.jobsHint">Manually trigger non-RSS jobs and inspect persistent status across restarts.</p>
+        <div class="table-wrap" id="sys-jobs-root"><div class="muted" data-i18n="set.loadingJobs">Loading jobs…</div></div>
+      </section>
+
+      <section class="stat-block" id="logs-section">
+        <div class="stat-block-head">
+          <div class="heads-up-label"><span data-i18n="set.liveLogs">Live Server Logs</span> <span id="admin-logs-meta" class="muted"></span></div>
+          <button type="button" class="btn" id="admin-logs-refresh" data-i18n="common.refresh">Refresh</button>
+        </div>
+        <div class="admin-log-toolbar">
+          <select id="admin-logs-level" aria-label="Log level filter">
+            <option value="" data-i18n="set.logsAll">All levels</option>
+            <option value="warning" data-i18n="set.logsWarn">Warnings &amp; Errors</option>
+            <option value="error" data-i18n="set.logsErr">Errors only</option>
+          </select>
+          <select id="admin-logs-lines" aria-label="Line count">
+            <option value="200" data-i18n="set.logs200">Last 200 lines</option>
+            <option value="500" selected data-i18n="set.logs500">Last 500 lines</option>
+            <option value="1000" data-i18n="set.logs1000">Last 1000 lines</option>
+          </select>
+          <input type="search" id="admin-logs-search" data-i18n-placeholder="set.logsPh" placeholder="Filter log lines…" maxlength="100" />
+          <label class="check"><input type="checkbox" id="admin-logs-auto" checked /> <span data-i18n="set.logsAuto">Auto-refresh (5s)</span></label>
+        </div>
+        <div id="admin-logs-box" class="admin-log-box"><div class="muted" data-i18n="set.loadingLogs">Loading logs…</div></div>
+      </section>
+    </div>
+    </div>
+  </main>
+
+  <script src="/static/common.js"></script>
+  <script src="/static/podcast-options.js"></script>
+  <script src="/static/auth.js"></script>
+  <script src="/static/chat.js"></script>
+  <script src="/static/settings.js"></script>
+</body>
+</html>

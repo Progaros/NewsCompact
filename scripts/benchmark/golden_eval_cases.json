@@ -1,0 +1,193 @@
+{
+  "ranking_pairs": [
+    {
+      "id": "fresh_beats_stale_same_value",
+      "description": "A fresh ongoing story beats an identical 48h-old story",
+      "view": "default",
+      "higher": {
+        "headline": "Central bank holds rates steady",
+        "quality_score": 8.0,
+        "outlets": 4,
+        "trust": 3.6,
+        "metrics": {"urgency_level": 6, "impact_scale": "Global", "status": "Ongoing"},
+        "age_hours": 1.0
+      },
+      "lower": {
+        "headline": "Central bank holds rates steady (old)",
+        "quality_score": 8.0,
+        "outlets": 4,
+        "trust": 3.6,
+        "metrics": {"urgency_level": 6, "impact_scale": "Global", "status": "Ongoing"},
+        "age_hours": 48.0
+      }
+    },
+    {
+      "id": "multi_outlet_beats_single_low_trust",
+      "description": "High-quality multi-outlet story beats single low-trust outlet of same age",
+      "view": "default",
+      "higher": {
+        "headline": "Grid operator confirms regional blackout cause",
+        "quality_score": 8.0,
+        "outlets": 5,
+        "trust": 4.5,
+        "metrics": {"urgency_level": 7, "impact_scale": "Regional", "status": "Ongoing"},
+        "age_hours": 2.0
+      },
+      "lower": {
+        "headline": "Unverified rumor about grid outage",
+        "quality_score": 3.0,
+        "outlets": 1,
+        "trust": 0.2,
+        "metrics": {"urgency_level": 7, "impact_scale": "Regional", "status": "Ongoing"},
+        "age_hours": 2.0
+      }
+    },
+    {
+      "id": "breaking_crisis_beats_routine_local",
+      "description": "Fresh breaking national crisis outranks routine local news",
+      "view": "default",
+      "higher": {
+        "headline": "Major bridge collapses on national highway",
+        "quality_score": 8.0,
+        "outlets": 6,
+        "trust": 5.4,
+        "metrics": {"urgency_level": 9, "impact_scale": "National", "status": "Breaking"},
+        "age_hours": 0.5
+      },
+      "lower": {
+        "headline": "City council debates park opening hours",
+        "quality_score": 7.0,
+        "outlets": 2,
+        "trust": 1.6,
+        "metrics": {"urgency_level": 3, "impact_scale": "Local", "status": "Ongoing"},
+        "age_hours": 0.5
+      }
+    },
+    {
+      "id": "resolved_urgency_capped_below_active_breaking",
+      "description": "Resolved story with high urgency is capped below active Breaking story",
+      "view": "default",
+      "higher": {
+        "headline": "Wildfire threatens coastal towns",
+        "quality_score": 7.5,
+        "outlets": 4,
+        "trust": 3.6,
+        "metrics": {"urgency_level": 8, "impact_scale": "Regional", "status": "Breaking"},
+        "age_hours": 1.0
+      },
+      "lower": {
+        "headline": "Wildfire fully contained after three days",
+        "quality_score": 7.5,
+        "outlets": 4,
+        "trust": 3.6,
+        "metrics": {"urgency_level": 8, "impact_scale": "Regional", "status": "Resolved"},
+        "age_hours": 1.0
+      }
+    },
+    {
+      "id": "personal_positive_tag_beats_neutral",
+      "description": "In For-You view, explicit positive tag (+8) lifts matching story over equal neutral story",
+      "view": "personal",
+      "profile": {"tag_weights": {"ai": 8.0}, "preferences": {}},
+      "higher": {
+        "headline": "New open-weight AI benchmark released",
+        "tags": ["ai", "tech"],
+        "quality_score": 7.0,
+        "outlets": 3,
+        "trust": 2.4,
+        "metrics": {"urgency_level": 5, "impact_scale": "Global", "status": "Ongoing"},
+        "age_hours": 2.0
+      },
+      "lower": {
+        "headline": "Shipping container rates edge higher",
+        "tags": ["shipping", "economy"],
+        "quality_score": 7.0,
+        "outlets": 3,
+        "trust": 2.4,
+        "metrics": {"urgency_level": 5, "impact_scale": "Global", "status": "Ongoing"},
+        "age_hours": 2.0
+      }
+    },
+    {
+      "id": "personal_geo_home_city_boost",
+      "description": "Home city match lifts local story in For-You view over otherwise equal distant story",
+      "view": "personal",
+      "profile": {"tag_weights": {}, "preferences": {"home_city": "Munich", "home_country": "Germany"}},
+      "higher": {
+        "headline": "Munich S-Bahn tunnel maintenance announced",
+        "tags": ["transit"],
+        "quality_score": 7.0,
+        "outlets": 2,
+        "trust": 1.8,
+        "metrics": {"urgency_level": 5, "impact_scale": "Local", "status": "Ongoing", "location": "Munich, Germany"},
+        "age_hours": 1.5
+      },
+      "lower": {
+        "headline": "Lyon tram line maintenance announced",
+        "tags": ["transit"],
+        "quality_score": 7.0,
+        "outlets": 2,
+        "trust": 1.8,
+        "metrics": {"urgency_level": 5, "impact_scale": "Local", "status": "Ongoing", "location": "Lyon, France"},
+        "age_hours": 1.5
+      }
+    },
+    {
+      "id": "major_update_beats_minor_chatter",
+      "description": "One major update (sig 3) outranks three minor chatter updates (sig 1)",
+      "view": "default",
+      "higher": {
+        "headline": "Court issues final ruling in merger case",
+        "quality_score": 7.5,
+        "outlets": 3,
+        "trust": 2.7,
+        "metrics": {"urgency_level": 6, "impact_scale": "National", "status": "Ongoing"},
+        "age_hours": 1.0,
+        "updates": [{"sig": 3, "age_hours": 0.5}]
+      },
+      "lower": {
+        "headline": "Analysts comment on ongoing merger hearing",
+        "quality_score": 7.5,
+        "outlets": 3,
+        "trust": 2.7,
+        "metrics": {"urgency_level": 6, "impact_scale": "National", "status": "Ongoing"},
+        "age_hours": 1.0,
+        "updates": [{"sig": 1, "age_hours": 0.5}, {"sig": 1, "age_hours": 1.0}, {"sig": 1, "age_hours": 1.5}]
+      }
+    }
+  ],
+  "prompt2_checks": [
+    {
+      "id": "conflicting_casualty_figures",
+      "description": "Two sources report conflicting figures -> disputed_claims must be non-empty and entities extracted",
+      "articles": [
+        {
+          "title": "Factory fire in Bremen injures 45 workers, union says",
+          "content_raw": "A fire broke out at the Nordwerk plant in Bremen on Tuesday. The IG Metall union said 45 workers were hospitalized with smoke inhalation."
+        },
+        {
+          "title": "Bremen fire department counts 14 injured in Nordwerk blaze",
+          "content_raw": "Bremen Fire Department spokesperson Anna Weber confirmed 14 injured workers at the Nordwerk plant, disputing higher estimates circulating earlier."
+        }
+      ],
+      "expect_disputed": true,
+      "expect_entities_any": ["Nordwerk", "Bremen", "IG Metall"]
+    },
+    {
+      "id": "consensus_no_dispute",
+      "description": "Two agreeing sources -> disputed_claims should be empty and primary_source + entities extracted",
+      "articles": [
+        {
+          "title": "European Central Bank cuts key interest rate by 25 basis points",
+          "content_raw": "The European Central Bank announced in Frankfurt on Thursday a 25 basis point rate cut to 2.75 percent, citing easing eurozone inflation."
+        },
+        {
+          "title": "ECB lowers benchmark rate to 2.75% as inflation cools",
+          "content_raw": "Following its Frankfurt governing council meeting, the European Central Bank reduced its main refinancing rate by 0.25 percentage points to 2.75 percent."
+        }
+      ],
+      "expect_disputed": false,
+      "expect_entities_any": ["European Central Bank", "ECB", "Frankfurt"]
+    }
+  ]
+}
